@@ -29,6 +29,7 @@
         "npm:astro@^6.1.5",
         "npm:eslint-plugin-astro@^1.7.0",
         "npm:jiti@^2.6.1",
+        "npm:magic-snowflakes@^7.1.0",
         "npm:sass-embedded@^1.99.0",
         "npm:tinacms@^3.7.2",
         "npm:typescript-eslint@^8.58.1",

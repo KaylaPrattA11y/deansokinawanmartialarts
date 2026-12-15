@@ -146,6 +146,13 @@ const schemaGraph = [organizationSchema, webPageSchema, ...customSchema];
 	</body>
 </html>
 
+<script>
+  import Snowflakes from 'magic-snowflakes';
+
+  const snowflakes = new Snowflakes({color: `var(--paper)`, maxOpacity: 0.5, count: 25});
+  snowflakes.start();
+</script>
+
 <script is:inline define:vars={{BASE_URL, ROUTES, SITE_SEO}}>
   function closeDropdownMenus() {
     const expandedDropdowns = document.querySelectorAll('[data-component="dropdown"].is-expanded');
