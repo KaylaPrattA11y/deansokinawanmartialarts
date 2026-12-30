@@ -2,24 +2,21 @@
 import { getCollection } from 'astro:content';
 
 const allAnnouncements = await getCollection('announcements');
-const today = new Date();
-
-today.setHours(0, 0, 0, 0);
-
-// Filter to announcements in the next 2 weeks and sort by date. Also include cancelled classes with messages, but exclude cancelled classes without messages since those are already reflected in the calendar component.
-const upcomingAnnouncements = allAnnouncements
-  .filter((a) => {
-    const d = new Date(a.data.date);
-    const twoWeeksOut = new Date(today);
-    twoWeeksOut.setDate(today.getDate() + 14);
-    return d >= today && d <= twoWeeksOut;
-  })
+const announcements = allAnnouncements
   .sort((a, b) => new Date(a.data.date).getTime() - new Date(b.data.date).getTime());
+const dateKey = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' });
+const displayDate = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York',
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
 
 const { headingLevel = 0 } = Astro.props;
 ---
 
-{upcomingAnnouncements.length > 0 && (
+{announcements.length > 0 && (
   <div class="class-announcements">
     {headingLevel === 1 ? (
       <h1 class="class-announcements--heading">Announcements</h1>
@@ -35,10 +32,10 @@ const { headingLevel = 0 } = Astro.props;
       <h6 class="class-announcements--heading">Announcements</h6>
     ) : null}
     <ul>
-      {upcomingAnnouncements.map((a) => (
-        <li>
+      {announcements.map((a) => (
+        <li data-announcement-date={dateKey.format(a.data.date)}>
           <strong>
-            {new Date(a.data.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+            {displayDate.format(a.data.date)}
             <span> · {a.data.className}</span>
             {a.data.cancelled ? <> · NO CLASS</> : null}
           </strong>
@@ -48,6 +45,32 @@ const { headingLevel = 0 } = Astro.props;
     </ul>
   </div>
 )}
+
+<script>
+  const dateKey = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' });
+
+  function updateAnnouncements() {
+    const today = dateKey.format(new Date());
+    const twoWeeksOut = new Date(`${today}T00:00:00Z`);
+    twoWeeksOut.setUTCDate(twoWeeksOut.getUTCDate() + 14);
+    const lastDate = twoWeeksOut.toISOString().slice(0, 10);
+
+    document.querySelectorAll<HTMLElement>('.class-announcements').forEach((section) => {
+      let hasUpcoming = false;
+      section.querySelectorAll<HTMLElement>('[data-announcement-date]').forEach((announcement) => {
+        const date = announcement.dataset.announcementDate;
+        const visible = date !== undefined && date >= today && date <= lastDate;
+        announcement.hidden = !visible;
+        hasUpcoming ||= visible;
+      });
+      section.hidden = !hasUpcoming;
+    });
+  }
+
+  updateAnnouncements();
+  setInterval(updateAnnouncements, 60_000);
+  document.addEventListener('visibilitychange', updateAnnouncements);
+</script>
     
 <style>
   @layer components {

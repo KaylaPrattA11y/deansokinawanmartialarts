@@ -234,7 +234,7 @@ Content lives in `src/content/` and is defined by both Astro's content config (`
 - **Path:** `src/content/announcements/`
 - **Format:** Markdown with YAML frontmatter
 - **Fields:** `className` (required), `date` (required), `cancelled` (boolean, defaults to `false`), `message` (optional, max 100 chars)
-- **Notes:** Used to post cancellations or special notices for a class on a specific date. The GroupMe bot notifier reads this collection to send alerts.
+- **Notes:** Used to post cancellations or special notices for a class on a specific date. The website displays announcements from today through 14 days ahead, using the dojo's Eastern time zone; this updates in the browser without republishing. With JavaScript disabled, all published announcements are shown. The GroupMe bot notifier reads this collection to send alerts.
 
 ---
 
